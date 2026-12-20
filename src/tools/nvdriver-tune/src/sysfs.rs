@@ -385,7 +385,8 @@ fn split_module_args(line: &str) -> Vec<&str> {
     let mut start = None;
     let mut in_quote = false;
     for (i, c) in line.char_indices() {
-        if c.is_ascii_whitespace() && !in_quote {
+        // isspace() in the kernel also takes \v
+        if (c.is_ascii_whitespace() || c == '\x0b') && !in_quote {
             if let Some(s) = start.take() {
                 out.push(&line[s..i]);
             }
@@ -712,6 +713,10 @@ options nvidia_rs runtime_engines=1 \
         assert!(ov.is_locked(None, Some("v100_hbm_ndiv_map"), "0000:81:00.0"));
         assert!(ov.is_locked(None, Some("v100_hbm_ndiv_map"), "0000:82:00.0"));
         assert!(!ov.is_locked(None, Some("v100_hbm_ndiv_map"), "0000:83:00.0"));
+
+        let ov =
+            parse_modprobe_overrides("options nvidia_rs runtime_engines=1\x0bv100_hbm_ndiv=0\n");
+        assert!(ov.is_locked(Some("v100_hbm_ndiv"), None, "0000:81:00.0"));
     }
 
     #[test]
