@@ -417,9 +417,12 @@ fn parse_modprobe_logical_line(line: &str, out: &mut ManualOverrides) {
         return;
     }
     for tok in tokens {
-        let Some((key, raw_val)) = tok.split_once('=') else {
+        let Some((raw_key, raw_val)) = tok.split_once('=') else {
             continue;
         };
+        // the kernel's parameq treats '-' and '_' in parameter names as equal
+        let key = raw_key.replace('-', "_");
+        let key = key.as_str();
         let val = raw_val.trim_matches(['"', '\'']);
         match key {
             "v100_hbm_ndiv" | "p100_hbm_ndiv" | "ga100_hbm_ndiv" => {
@@ -717,6 +720,15 @@ options nvidia_rs runtime_engines=1 \
         let ov =
             parse_modprobe_overrides("options nvidia_rs runtime_engines=1\x0bv100_hbm_ndiv=0\n");
         assert!(ov.is_locked(Some("v100_hbm_ndiv"), None, "0000:81:00.0"));
+    }
+
+    #[test]
+    fn modprobe_overrides_treat_dashes_in_param_names_as_underscores() {
+        let conf = "options nvidia_rs v100-hbm-ndiv=82 v100-p0-gpc-ndiv=190 v100-hbm-ndiv-map=81:00.0=74\n";
+        let ov = parse_modprobe_overrides(conf);
+        assert!(ov.is_locked(Some("v100_hbm_ndiv"), None, "0000:82:00.0"));
+        assert!(ov.is_locked(Some("v100_p0_gpc_ndiv"), None, "0000:82:00.0"));
+        assert!(ov.is_locked(None, Some("v100_hbm_ndiv_map"), "0000:81:00.0"));
     }
 
     #[test]
