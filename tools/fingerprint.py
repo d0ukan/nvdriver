@@ -52,7 +52,7 @@ SECRETS = [
 SHA = re.compile(r"\b[0-9a-f]{7,64}\b")  # also digit-free ones such as deadbee
 HEX = re.compile(r"\b0x[0-9a-fA-F]+\b")
 PATH = re.compile(r"(?:[A-Za-z]:)?(?:\.{0,2}/)?[\w.@+~-]+(?:/[\w.@+~-]+)+(?::\d+)*")
-NUMBER = re.compile(r"\d+")
+NUMBER = re.compile(r"\d{1,3}(?:,\d{3})+|\d+")  # 2,000 is one number
 
 
 def clean_line(line: str) -> str:

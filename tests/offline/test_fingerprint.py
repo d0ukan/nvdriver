@@ -51,6 +51,8 @@ class Fingerprint(unittest.TestCase):
         log = "=== 2 failed, 10 errors in 3.1s ===\nerror: build stopped after 2,000 errors\n"
         self.assertEqual(fp.error_lines(log), ["=== 2 failed, 10 errors in 3.1s ===",
                                                "error: build stopped after 2,000 errors"])
+        self.assertEqual(fp.fingerprint("error: x\n=== 2 failed, 10 errors in 3.1s ===\n"),
+                         fp.fingerprint("error: x\n=== 2 failed, 2,000 errors in 3.1s ===\n"))
 
     def test_unittest_progress_dots_do_not_matter(self):
         self.assertEqual(fp.fingerprint("..x: final state 'failed'\n"),
