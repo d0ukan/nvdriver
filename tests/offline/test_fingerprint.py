@@ -47,7 +47,7 @@ class Fingerprint(unittest.TestCase):
         self.assertEqual(fp.error_lines(log), [])
 
     def test_ten_errors_is_not_zero_errors(self):
-        self.assertEqual(fp.error_lines("lint: 0 errors\n"), [])
+        self.assertEqual(fp.error_lines("error: 0 errors found\nerror: 00 errors found\n"), [])
         log = "=== 2 failed, 10 errors in 3.1s ===\nerror: build stopped after 20 errors\n"
         self.assertEqual(fp.error_lines(log), ["=== 2 failed, 10 errors in 3.1s ===",
                                                "error: build stopped after 20 errors"])
